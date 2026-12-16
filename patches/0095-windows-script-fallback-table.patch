@@ -9,8 +9,12 @@ character, and Fontconfig decides otherwise. Text measured over an
 uncovered character then follows a Windows machine's fallback choice
 wherever the host has that font.
 
+Chromium 159 adds its own Linux fallback to Noto Nastaliq Urdu. Under a
+profile it is used only when that font is in the profile's font list, so
+it does not reveal a Linux host.
+
 diff --git a/third_party/blink/renderer/platform/fonts/linux/font_cache_linux.cc b/third_party/blink/renderer/platform/fonts/linux/font_cache_linux.cc
-index 61dd89cef3..7b12ef1f52 100644
+index 757cd68fc1..09e2012b90 100644
 --- a/third_party/blink/renderer/platform/fonts/linux/font_cache_linux.cc
 +++ b/third_party/blink/renderer/platform/fonts/linux/font_cache_linux.cc
 @@ -27,6 +27,7 @@
@@ -21,15 +25,7 @@ index 61dd89cef3..7b12ef1f52 100644
  #include "base/strings/string_util.h"
  #include "build/build_config.h"
  #include "third_party/blink/public/platform/linux/web_sandbox_support.h"
-@@ -34,6 +35,7 @@
- #include "third_party/blink/renderer/platform/fonts/font_fallback_priority.h"
- #include "third_party/blink/renderer/platform/fonts/font_platform_data.h"
- #include "third_party/blink/renderer/platform/fonts/simple_font_data.h"
-+#include "third_party/blink/renderer/platform/text/character.h"
- #include "third_party/blink/renderer/platform/text/layout_locale.h"
- #include "third_party/skia/include/core/SkTypeface.h"
- #include "ui/gfx/font_fallback_linux.h"
-@@ -42,22 +44,266 @@ namespace blink {
+@@ -44,22 +45,266 @@ namespace blink {
  
  namespace {
  
@@ -278,7 +274,7 @@ index 61dd89cef3..7b12ef1f52 100644
 +  // Unassigned, common and inherited characters carry no script to look up.
 +  // Recover the same way font_fallback_win.cc's GetScript() does.
 +  if (script <= USCRIPT_INHERITED) {
-+    script = Character::GetScriptBasedOnUnicodeBlock(character);
++    script = unicode::GetScriptBasedOnUnicodeBlock(character);
 +  }
 +  if (script == USCRIPT_HAN) {
 +    script = HanScriptForDescription(description);
@@ -305,7 +301,7 @@ index 61dd89cef3..7b12ef1f52 100644
  }
  
  bool TypefaceHasFamily(SkTypeface* face, const char* family) {
-@@ -135,25 +381,25 @@ const SimpleFontData* FontCache::PlatformFallbackFontForCharacter(
+@@ -137,32 +382,35 @@ const SimpleFontData* FontCache::PlatformFallbackFontForCharacter(
        return font_data;
    }
  
@@ -348,4 +344,15 @@ index 61dd89cef3..7b12ef1f52 100644
 +    break;
    }
  
-   gfx::FallbackFontData fallback_font;
+   // Many Linux distributions' fontconfig rules (e.g., 65-nonlatin.conf) only
+   // list legacy fonts for Urdu ("ur") and do not yet include "Noto Nastaliq
+   // Urdu". Prefer "Noto Nastaliq Urdu" when the locale script is
+   // USCRIPT_ARABIC_NASTALIQ and the character is in the Arabic script.
+-  if (font_description.GetScriptForFont() == USCRIPT_ARABIC_NASTALIQ &&
++  // Apostate: only when the profile's platform lists the family, so a claimed
++  // Windows or macOS machine does not draw Urdu in a Linux-only font.
++  if (FamilyIsEnumerable(fallback_profile, "Noto Nastaliq Urdu") &&
++      font_description.GetScriptForFont() == USCRIPT_ARABIC_NASTALIQ &&
+       unicode::GetScriptBasedOnUnicodeBlock(c) == USCRIPT_ARABIC &&
+       RuntimeEnabledFeatures::NastaliqScriptEnabled()) [[unlikely]] {
+     DEFINE_THREAD_SAFE_STATIC_LOCAL(

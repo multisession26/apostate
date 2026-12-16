@@ -157,10 +157,10 @@ index b776b78705..20979e2227 100644
    IPEndPoint proxy_endpoint_;
    IPEndPoint relay_endpoint_;
 diff --git a/services/network/p2p/socket_manager.cc b/services/network/p2p/socket_manager.cc
-index 8f0b649770..88387c1eaf 100644
+index 34ae80cc45..d3ec60cb57 100644
 --- a/services/network/p2p/socket_manager.cc
 +++ b/services/network/p2p/socket_manager.cc
-@@ -79,12 +79,10 @@ constexpr char kWebRtcUdpDirectValue[] = "direct";
+@@ -80,12 +80,10 @@ constexpr char kWebRtcUdpDirectValue[] = "direct";
  // Never create a WebRTC UDP socket, with or without a proxy.
  constexpr char kWebRtcUdpBlockValue[] = "block";
  
@@ -177,7 +177,7 @@ index 8f0b649770..88387c1eaf 100644
  
  // Annotates the SOCKS5 control connection of a relayed WebRTC UDP socket: the
  // greeting, the optional RFC 1929 sub-negotiation and the UDP ASSOCIATE
-@@ -462,6 +460,24 @@ net::NetworkInterfaceList P2PSocketManager::DoGetNetworkList() {
+@@ -476,6 +474,24 @@ net::NetworkInterfaceList P2PSocketManager::DoGetNetworkList() {
  
  void P2PSocketManager::DoGetDefaultLocalAddresses(
      net::NetworkInterfaceList list) {
@@ -202,7 +202,7 @@ index 8f0b649770..88387c1eaf 100644
    DefaultLocalAddresses* default_local_addresses = new DefaultLocalAddresses();
    GetDefaultLocalAddress(
        AF_INET,
-@@ -553,8 +569,95 @@ void P2PSocketManager::SendNetworkList(
+@@ -567,8 +583,95 @@ void P2PSocketManager::SendNetworkList(
      const net::NetworkInterfaceList& list,
      net::IPAddress default_ipv4_local_address,
      net::IPAddress default_ipv6_local_address) {
@@ -299,7 +299,7 @@ index 8f0b649770..88387c1eaf 100644
  }
  
  void P2PSocketManager::StartNetworkNotifications(
-@@ -632,7 +735,7 @@ void P2PSocketManager::CreateSocket(
+@@ -651,7 +754,7 @@ void P2PSocketManager::CreateSocket(
        udp_socket_factory;
    if (type == P2P_SOCKET_UDP) {
      net::HostPortPair proxy;
@@ -309,10 +309,10 @@ index 8f0b649770..88387c1eaf 100644
          udp_socket_factory =
              base::BindRepeating(&P2PSocketUdp::CreateDefaultSocket);
 diff --git a/services/network/p2p/socket_manager.h b/services/network/p2p/socket_manager.h
-index 5505f0bb01..78186d1a0d 100644
+index c852699a89..d479086522 100644
 --- a/services/network/p2p/socket_manager.h
 +++ b/services/network/p2p/socket_manager.h
-@@ -25,10 +25,12 @@
+@@ -26,10 +26,12 @@
  #include "mojo/public/cpp/bindings/pending_remote.h"
  #include "mojo/public/cpp/bindings/receiver.h"
  #include "mojo/public/cpp/bindings/remote.h"
@@ -325,7 +325,7 @@ index 5505f0bb01..78186d1a0d 100644
  #include "net/socket/client_socket_factory.h"
  #include "net/socket/datagram_client_socket.h"
  #include "services/network/p2p/socket.h"
-@@ -66,6 +68,25 @@ class COMPONENT_EXPORT(NETWORK_SERVICE) P2PSocketManager
+@@ -69,6 +71,25 @@ class COMPONENT_EXPORT(NETWORK_SERVICE) P2PSocketManager final
    using DeleteCallback =
        base::OnceCallback<void(P2PSocketManager* socket_manager)>;
  
@@ -351,7 +351,7 @@ index 5505f0bb01..78186d1a0d 100644
    // |delete_callback| tells the P2PSocketManager's owner to destroy the
    // P2PSocketManager. The P2PSocketManager must be destroyed before the
    // |url_request_context|.
-@@ -98,6 +119,7 @@ class COMPONENT_EXPORT(NETWORK_SERVICE) P2PSocketManager
+@@ -101,6 +122,7 @@ class COMPONENT_EXPORT(NETWORK_SERVICE) P2PSocketManager final
  
    using GetDefaultCallback = base::OnceCallback<void(net::IPAddress)>;
    void DoGetDefaultLocalAddresses(net::NetworkInterfaceList list);
@@ -359,7 +359,7 @@ index 5505f0bb01..78186d1a0d 100644
    void MaybeFinishDoGetDefaultLocalAddresses(
        DefaultLocalAddresses* default_local_addresses,
        net::NetworkInterfaceList list,
-@@ -115,6 +137,18 @@ class COMPONENT_EXPORT(NETWORK_SERVICE) P2PSocketManager
+@@ -118,6 +140,18 @@ class COMPONENT_EXPORT(NETWORK_SERVICE) P2PSocketManager final
                         net::IPAddress default_ipv4_local_address,
                         net::IPAddress default_ipv6_local_address);
  
@@ -378,7 +378,7 @@ index 5505f0bb01..78186d1a0d 100644
    // P2PSocket::Delegate.
    void DestroySocket(P2PSocket* socket) override;
    void DumpPacket(base::span<const uint8_t> data, bool incoming) override;
-@@ -169,6 +203,13 @@ class COMPONENT_EXPORT(NETWORK_SERVICE) P2PSocketManager
+@@ -172,6 +206,13 @@ class COMPONENT_EXPORT(NETWORK_SERVICE) P2PSocketManager final
    bool notifications_paused_ = false;
    bool pending_network_change_notification_ = false;
  
@@ -423,7 +423,7 @@ index 7c709d72e4..2d25b3fff2 100644
    bool get_network_list_changed() { return network_list_changed_; }
  
 diff --git a/services/network/p2p/socket_udp.cc b/services/network/p2p/socket_udp.cc
-index 77373a1bfd..e16db90e97 100644
+index fda366d853..0fb5f9e01c 100644
 --- a/services/network/p2p/socket_udp.cc
 +++ b/services/network/p2p/socket_udp.cc
 @@ -287,10 +287,15 @@ void P2PSocketUdp::OnEgressReady(net::IPEndPoint remote_address, int result) {
@@ -472,10 +472,10 @@ index 036f96f2b2..03eda42f82 100644
  
  interface P2PSocketManager {
 diff --git a/third_party/blink/renderer/modules/peerconnection/peer_connection_dependency_factory.cc b/third_party/blink/renderer/modules/peerconnection/peer_connection_dependency_factory.cc
-index c3b91715dc..921fac28f0 100644
+index ba3d20ad79..6459092360 100644
 --- a/third_party/blink/renderer/modules/peerconnection/peer_connection_dependency_factory.cc
 +++ b/third_party/blink/renderer/modules/peerconnection/peer_connection_dependency_factory.cc
-@@ -1089,6 +1089,25 @@ PeerConnectionDependencyFactory::CreatePortAllocator(
+@@ -1125,6 +1125,25 @@ PeerConnectionDependencyFactory::CreatePortAllocator(
      }
    }
  
@@ -698,28 +698,10 @@ index 9ee9a24d24..27b3b3af5f 100644
                     P2PSocketDispatcher>
        network_notification_client_receiver_;
 diff --git a/third_party/webrtc/p2p/base/stun_port.cc b/third_party/webrtc/p2p/base/stun_port.cc
-index e35c9ca91f..edd1e0daeb 100644
+index 843c2121b6..fc785287a2 100644
 --- a/third_party/webrtc/p2p/base/stun_port.cc
 +++ b/third_party/webrtc/p2p/base/stun_port.cc
-@@ -240,6 +240,10 @@ bool UDPPort::Init() {
-       this, [this](AsyncPacketSocket* socket, const SocketAddress& address) {
-         OnLocalAddressReady(socket, address);
-       });
-+  socket_->SubscribeCloseEvent(
-+      this, [this](AsyncPacketSocket* socket, int error) {
-+        OnSocketClosed(socket, error);
-+      });
-   return true;
- }
- 
-@@ -250,12 +254,19 @@ UDPPort::~UDPPort() {
-   socket_->UnsubscribeSentPacket(this);
-   socket_->UnsubscribeReadyToSend(this);
-   socket_->UnsubscribeAddressReady(this);
-+  socket_->UnsubscribeCloseEvent(this);
- }
- 
- void UDPPort::PrepareAddress() {
+@@ -261,6 +261,12 @@ void UDPPort::PrepareAddress() {
    RTC_DCHECK(request_manager_.empty());
    if (socket_->GetState() == AsyncPacketSocket::STATE_BOUND) {
      OnLocalAddressReady(socket_, socket_->GetLocalAddress());
@@ -728,52 +710,42 @@ index e35c9ca91f..edd1e0daeb 100644
 +    // the port is, so it can already have failed by the time the port asks.
 +    // Its close event fired with nobody subscribed, and waiting for a second
 +    // one would wait for ever.
-+    OnSocketClosed(socket_, socket_->GetError());
++    OnSocketClose(socket_, socket_->GetError());
    }
  }
  
-@@ -397,6 +408,26 @@ void UDPPort::OnLocalAddressReady(AsyncPacketSocket* /* socket */,
-   MaybePrepareStunCandidate();
- }
- 
-+void UDPPort::OnSocketClosed(AsyncPacketSocket* socket, int error) {
-+  RTC_DCHECK(socket == socket_);
-+  if (ready_) {
-+    // The port already reported its address, so its candidates stand and the
-+    // session tears it down with the transport. A close here is the ordinary
-+    // shutdown path.
+@@ -443,6 +449,18 @@ void UDPPort::OnSocketClose(AsyncPacketSocket* socket, int error) {
+                       << ": UDP socket closed with error: " << error;
+   error_ = error;
+   request_manager_.Clear();
++  if (!ready_ && bind_request_succeeded_servers_.empty()) {
++    // The socket died before this port produced anything, normally because it
++    // was never bound, so there is no address to report and never will be.
++    // Report the error now, including when there is no STUN server for the
++    // loop below to fail: leaving it pending stalls the whole session's
++    // candidate gathering, because BasicPortAllocatorSession only signals
++    // candidates-allocation-done once every port it created has completed or
++    // failed. No per-server error is raised, since no request was ever sent.
++    ready_ = true;
++    NotifyPortError(this);
 +    return;
 +  }
-+  // The socket died before it was ever bound, so this port has no address to
-+  // report and never will. Report the error now: leaving it pending stalls
-+  // the whole session's candidate gathering, because
-+  // BasicPortAllocatorSession only signals candidates-allocation-done once
-+  // every port it created has completed or failed.
-+  RTC_LOG(LS_WARNING) << ToString() << ": UDP socket closed before it was "
-+                                       "bound, error=" << error;
-+  error_ = error;
-+  ready_ = true;
-+  NotifyPortError(this);
-+}
-+
- void UDPPort::PostAddAddress(bool /* is_final */) {
-   MaybeSetPortCompleteOrError();
- }
+   for (const SocketAddress& server : server_addresses_) {
+     if (!bind_request_succeeded_servers_.contains(server) &&
+         !bind_request_failed_servers_.contains(server)) {
 diff --git a/third_party/webrtc/p2p/base/stun_port.h b/third_party/webrtc/p2p/base/stun_port.h
-index 3baaf138f7..9bf455f2e6 100644
+index 2cf5c82d0a..7b594b8dad 100644
 --- a/third_party/webrtc/p2p/base/stun_port.h
 +++ b/third_party/webrtc/p2p/base/stun_port.h
-@@ -139,6 +139,13 @@ class RTC_EXPORT UDPPort : public Port {
-   void OnLocalAddressReady(AsyncPacketSocket* socket,
-                            const SocketAddress& address);
+@@ -150,6 +150,11 @@ class RTC_EXPORT UDPPort : public Port {
+ 
+   void OnReadyToSend(AsyncPacketSocket* socket);
  
 +  // Called when the port's socket is closed. A socket that dies before it is
 +  // bound would otherwise leave the port pending for ever: PrepareAddress()
 +  // only reports an address for a socket that is already bound, so the port
 +  // never becomes ready, never signals complete or error, and the session
 +  // never finishes gathering candidates.
-+  void OnSocketClosed(AsyncPacketSocket* socket, int error);
-+
-   void PostAddAddress(bool is_final) override;
+   void OnSocketClose(AsyncPacketSocket* socket, int error);
  
-   void OnReadPacket(AsyncPacketSocket* socket, const ReceivedIpPacket& packet);
+   // This method will send STUN binding request if STUN server address is set.

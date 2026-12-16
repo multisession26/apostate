@@ -23,7 +23,7 @@ index 319d60145f..28abd28d06 100644
      return keyboard_layout_map_;
    }
 diff --git a/content/browser/renderer_host/page_impl.cc b/content/browser/renderer_host/page_impl.cc
-index a6028edee5..af7380692c 100644
+index 49c25e21a0..6e131ce156 100644
 --- a/content/browser/renderer_host/page_impl.cc
 +++ b/content/browser/renderer_host/page_impl.cc
 @@ -4,6 +4,10 @@
@@ -37,12 +37,10 @@ index a6028edee5..af7380692c 100644
  #include "base/apostate/profile.h"
  
  #include "base/barrier_closure.h"
-@@ -36,6 +40,52 @@
+@@ -57,6 +61,48 @@ PageImpl::UserEditScope GetEditScope(
+   return PageImpl::UserEditScope::kCrossSite;
+ }
  
- namespace content {
- 
-+namespace {
-+
 +// navigator.keyboard.getLayoutMap() for a US English keyboard on the claimed
 +// platform, as the references report it. All three platforms give the same 47
 +// writing-system keys and differ only on IntlBackslash, the extra key beside
@@ -85,12 +83,10 @@ index a6028edee5..af7380692c 100644
 +                                                  entries.end());
 +}
 +
-+}  // namespace
-+
- PageImpl::PageImpl(RenderFrameHostImpl& rfh, PageDelegate& delegate)
-     : main_document_(rfh), delegate_(delegate) {
+ }  // namespace
  
-@@ -386,6 +436,17 @@ base::flat_map<std::string, std::string> PageImpl::GetKeyboardLayoutMap() {
+ PageImpl::PageImpl(RenderFrameHostImpl& rfh, PageDelegate& delegate)
+@@ -405,6 +451,17 @@ base::flat_map<std::string, std::string> PageImpl::GetKeyboardLayoutMap() {
      if (!map.empty()) {
        return base::flat_map<std::string, std::string>(map.begin(), map.end());
      }

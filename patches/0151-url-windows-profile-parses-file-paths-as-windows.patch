@@ -22,18 +22,18 @@ first, so ordinary URLs never read the flag. Windows builds keep
 upstream behaviour.
 
 diff --git a/chrome/app/chrome_main_delegate.cc b/chrome/app/chrome_main_delegate.cc
-index 9e1e86f265..79263ea11c 100644
+index e4547162f9..e35b0eff87 100644
 --- a/chrome/app/chrome_main_delegate.cc
 +++ b/chrome/app/chrome_main_delegate.cc
-@@ -92,6 +92,7 @@
- #include "ui/base/resource/resource_bundle.h"
+@@ -95,6 +95,7 @@
  #include "ui/base/resource/scoped_startup_resource_bundle.h"
  #include "ui/base/ui_base_switches.h"
+ #include "ui/webui/buildflags.h"
 +#include "url/url_file_semantics.h"
  
- 
  #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX) || BUILDFLAG(IS_CHROMEOS) || \
-@@ -1559,6 +1560,16 @@ void ChromeMainDelegate::PreSandboxStartup() {
+     BUILDFLAG(IS_MAC)
+@@ -1664,6 +1665,16 @@ void ChromeMainDelegate::PreSandboxStartup() {
      base::apostate::InstallComposedProfile(user_data_dir);
    }
  
@@ -51,7 +51,7 @@ index 9e1e86f265..79263ea11c 100644
    // command line flags. Maybe move the chrome PathProvider down here also?
    component_updater::RegisterPathProvider(chrome::DIR_COMPONENTS,
 diff --git a/url/BUILD.gn b/url/BUILD.gn
-index f39d8aaa3d..1fb11bbd62 100644
+index fccc6c6b9d..00514345e8 100644
 --- a/url/BUILD.gn
 +++ b/url/BUILD.gn
 @@ -56,6 +56,7 @@ component("url") {

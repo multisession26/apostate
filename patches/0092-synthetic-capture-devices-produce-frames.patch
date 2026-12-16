@@ -9,10 +9,10 @@ delivers a quiet room-tone hiss at 48 kHz mono, with none of the green
 test pattern or periodic beep of Chromium's fake devices.
 
 diff --git a/base/BUILD.gn b/base/BUILD.gn
-index b5fa8ff870..b947bca656 100644
+index bc4ca9525e..d0cb4dc7fb 100644
 --- a/base/BUILD.gn
 +++ b/base/BUILD.gn
-@@ -1713,6 +1713,8 @@ component("base") {
+@@ -1734,6 +1734,8 @@ component("base") {
      "process/process_metrics.h",
      "scoped_native_library.cc",
      "scoped_native_library.h",
@@ -320,7 +320,7 @@ index 0dccb32222..52a82e39b5 100644
    std::map<std::string, int64_t> gl_limits_;
    std::set<std::string> gl_extensions_;
 diff --git a/media/audio/audio_manager_base.cc b/media/audio/audio_manager_base.cc
-index e4b7880b55..cc91ad55c5 100644
+index 093f878f0f..eb39e5e35e 100644
 --- a/media/audio/audio_manager_base.cc
 +++ b/media/audio/audio_manager_base.cc
 @@ -8,6 +8,7 @@
@@ -331,7 +331,7 @@ index e4b7880b55..cc91ad55c5 100644
  #include "base/command_line.h"
  #include "base/functional/bind.h"
  #include "base/functional/callback_helpers.h"
-@@ -289,6 +290,57 @@ void AudioManagerBase::LogAudioManagerStartup() {
+@@ -307,6 +308,57 @@ void AudioManagerBase::LogAudioManagerStartup() {
                                     "AudioManager starts.");
  }
  
@@ -389,7 +389,7 @@ index e4b7880b55..cc91ad55c5 100644
  void AudioManagerBase::GetAudioInputDeviceDescriptions(
      AudioDeviceDescriptions* device_descriptions) {
    CHECK(GetTaskRunner()->BelongsToCurrentThread());
-@@ -297,6 +349,7 @@ void AudioManagerBase::GetAudioInputDeviceDescriptions(
+@@ -315,6 +367,7 @@ void AudioManagerBase::GetAudioInputDeviceDescriptions(
        &AudioManagerBase::GetDefaultInputDeviceID,
        &AudioManagerBase::GetCommunicationsInputDeviceID,
        &AudioManagerBase::GetGroupIDInput);
@@ -397,7 +397,7 @@ index e4b7880b55..cc91ad55c5 100644
    base::UmaHistogramEnumeration(
        "Media.Audio.InputDeviceEnumerationOutcome",
        GetDeviceEnumerationOutcome(
-@@ -480,6 +533,17 @@ AudioInputStream* AudioManagerBase::MakeAudioInputStream(
+@@ -498,6 +551,17 @@ AudioInputStream* AudioManagerBase::MakeAudioInputStream(
      params.set_format(AudioParameters::AUDIO_FAKE);
    }
  
@@ -416,7 +416,7 @@ index e4b7880b55..cc91ad55c5 100644
        log_callback,
        base::StrCat({__func__, "({device_id=", device_id, "}, {params=[",
 diff --git a/media/audio/audio_system_helper.cc b/media/audio/audio_system_helper.cc
-index e4425f198e..7d3c1226a6 100644
+index bb8ecad93f..e6769b6dbe 100644
 --- a/media/audio/audio_system_helper.cc
 +++ b/media/audio/audio_system_helper.cc
 @@ -4,6 +4,7 @@
@@ -556,7 +556,7 @@ index 929b7d9fde..cf54e95f89 100644
  
  void FakeAudioInputStream::BeepOnce() {
 diff --git a/media/capture/BUILD.gn b/media/capture/BUILD.gn
-index 31c10e8ef8..d4960321c3 100644
+index 08002951f8..60f4de6579 100644
 --- a/media/capture/BUILD.gn
 +++ b/media/capture/BUILD.gn
 @@ -75,6 +75,8 @@ source_set("capture_device_specific") {
@@ -570,10 +570,10 @@ index 31c10e8ef8..d4960321c3 100644
      "video/fake_video_capture_device.cc",
 diff --git a/media/capture/video/apostate_video_capture_device.cc b/media/capture/video/apostate_video_capture_device.cc
 new file mode 100644
-index 0000000000..093e4f6c36
+index 0000000000..b079f0462e
 --- /dev/null
 +++ b/media/capture/video/apostate_video_capture_device.cc
-@@ -0,0 +1,348 @@
+@@ -0,0 +1,347 @@
 +// Copyright 2026 The Apostate Authors
 +// Use of this source code is governed by a BSD-style license that can be
 +// found in the LICENSE file.
@@ -848,8 +848,7 @@ index 0000000000..093e4f6c36
 +  if (!client_) {
 +    return;
 +  }
-+  std::move(callback).Run(RotateAndBlobify(
-+      frame_.data(), static_cast<uint32_t>(frame_.size()), format_, 0));
++  std::move(callback).Run(RotateAndBlobify(frame_.as_span(), format_, 0));
 +}
 +
 +ApostateVideoCaptureDeviceFactory::ApostateVideoCaptureDeviceFactory(

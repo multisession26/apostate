@@ -8,11 +8,14 @@ context identifies the browser more surely than any renderer string. The
 page console gets no deprecation warning about the fallback, and
 --disable-features=AllowSwiftShaderFallback turns it off.
 
+Chromium 159 removed the feature and always refuses the fallback. This
+patch restores the feature and asks it where 159 returns false.
+
 diff --git a/gpu/command_buffer/service/gles2_cmd_decoder_passthrough.cc b/gpu/command_buffer/service/gles2_cmd_decoder_passthrough.cc
-index 806df82713..3c5d785443 100644
+index f19a074081..ba74fc2ab7 100644
 --- a/gpu/command_buffer/service/gles2_cmd_decoder_passthrough.cc
 +++ b/gpu/command_buffer/service/gles2_cmd_decoder_passthrough.cc
-@@ -36,6 +36,7 @@
+@@ -44,6 +44,7 @@
  #include "gpu/config/gpu_finch_features.h"
  #include "gpu/config/gpu_switches.h"
  #include "third_party/perfetto/include/perfetto/tracing/track.h"
@@ -20,7 +23,7 @@ index 806df82713..3c5d785443 100644
  #include "ui/gl/gl_implementation.h"
  #include "ui/gl/gl_utils.h"
  #include "ui/gl/gl_version_info.h"
-@@ -1191,11 +1192,22 @@ gpu::ContextResult GLES2DecoderPassthroughImpl::Initialize(
+@@ -1424,11 +1425,22 @@ gpu::ContextResult GLES2DecoderPassthroughImpl::Initialize(
      CheckErrorCallbackState();
    }
  
@@ -47,20 +50,17 @@ index 806df82713..3c5d785443 100644
          "Automatic fallback to software WebGL has been deprecated. Please use "
          "the --enable-unsafe-swiftshader "
 diff --git a/ui/gl/gl_features.cc b/ui/gl/gl_features.cc
-index 7cea474aa5..5722e7432b 100644
+index d35e3fcf5f..a8dddf94af 100644
 --- a/ui/gl/gl_features.cc
 +++ b/ui/gl/gl_features.cc
-@@ -316,9 +316,40 @@ bool IsSwiftShaderUsedForWebGLByCommandLine(
+@@ -283,6 +283,41 @@ bool IsSwiftShaderAllowed(const base::CommandLine* command_line) {
+   return true;
  }
- #endif
- 
--// Allow fallback to SwfitShader without command line flags during the
--// deprecation period.
--BASE_FEATURE(kAllowSwiftShaderFallback, base::FEATURE_DISABLED_BY_DEFAULT);
+ #else
 +// Allow fallback to SwiftShader without command line flags.
 +//
-+// Upstream deprecated this from Chrome 130 and removed it on Linux and macOS
-+// from Chrome 139, leaving the default disabled, so on a host with no usable
++// Upstream deprecated this from Chrome 130, removed it on Linux and macOS from
++// Chrome 139, and has since deleted the feature itself, so on a host with no usable
 +// GPU driver canvas.getContext("webgl") now returns null instead of degrading
 +// to software. Measured on a headless Linux server under Xvfb, where the only
 +// driver is Mesa llvmpipe and the blocklist disables WebGL for it:
@@ -91,6 +91,16 @@ index 7cea474aa5..5722e7432b 100644
 +//
 +// --disable-features=AllowSwiftShaderFallback remains the way to turn it off.
 +BASE_FEATURE(kAllowSwiftShaderFallback, base::FEATURE_ENABLED_BY_DEFAULT);
++
+ bool IsSwiftShaderAllowed(const base::CommandLine* command_line) {
+   // If the switch to opt-into unsafe SwiftShader is present, always allow
+   // SwiftShader.
+@@ -299,7 +334,7 @@ bool IsSwiftShaderAllowed(const base::CommandLine* command_line) {
+     return true;
+   }
  
- bool IsSwiftShaderAllowedByFeature() {
-   return base::FeatureList::IsEnabled(kAllowSwiftShaderFallback);
+-  return false;
++  return base::FeatureList::IsEnabled(kAllowSwiftShaderFallback);
+ }
+ 
+ bool IsSwiftShaderUsedForWebGLByCommandLine(
