@@ -8,6 +8,33 @@ does. In both cases ICE gathering completes, so iceGatheringState
 reaches complete and end-of-candidates fires. A port left gathering
 forever is a state no stock Chrome configuration reaches.
 
+diff --git a/content/browser/renderer_host/p2p/no_op_p2p_socket_manager.cc b/content/browser/renderer_host/p2p/no_op_p2p_socket_manager.cc
+--- a/content/browser/renderer_host/p2p/no_op_p2p_socket_manager.cc
++++ b/content/browser/renderer_host/p2p/no_op_p2p_socket_manager.cc
+@@ -29,7 +29,8 @@ void NoOpP2PSocketManager::StartNetworkNotifications(
+   // Report an empty network list so nothing is waiting on network changes.
+   network_notification_client_->NetworkListChanged(
+       /*networks=*/{}, /*default_ipv4_local_address=*/net::IPAddress(),
+-      /*default_ipv6_local_address=*/net::IPAddress());
++      /*default_ipv6_local_address=*/net::IPAddress(),
++      /*udp_egress_ipv4=*/true, /*udp_egress_ipv6=*/true);
+ }
+ 
+ void NoOpP2PSocketManager::GetHostAddress(
+diff --git a/content/browser/renderer_host/p2p/no_op_p2p_socket_manager_unittest.cc b/content/browser/renderer_host/p2p/no_op_p2p_socket_manager_unittest.cc
+--- a/content/browser/renderer_host/p2p/no_op_p2p_socket_manager_unittest.cc
++++ b/content/browser/renderer_host/p2p/no_op_p2p_socket_manager_unittest.cc
+@@ -56,7 +56,9 @@
+   void NetworkListChanged(
+       const std::vector<net::NetworkInterface>& networks,
+       const net::IPAddress& default_ipv4_local_address,
+-      const net::IPAddress& default_ipv6_local_address) override {
++      const net::IPAddress& default_ipv6_local_address,
++      bool udp_egress_ipv4,
++      bool udp_egress_ipv6) override {
+     network_list_future_.SetValue(networks, default_ipv4_local_address,
+                                   default_ipv6_local_address);
+   }
 diff --git a/net/socket/socks5_datagram_server_socket.cc b/net/socket/socks5_datagram_server_socket.cc
 index e4b2ac410a..ba7446a307 100644
 --- a/net/socket/socks5_datagram_server_socket.cc

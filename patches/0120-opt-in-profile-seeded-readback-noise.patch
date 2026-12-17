@@ -1656,7 +1656,7 @@ new file mode 100644
 index 0000000000..efcb8428c7
 --- /dev/null
 +++ b/third_party/blink/renderer/modules/webgl/webgl_readback_noise.h
-@@ -0,0 +1,70 @@
+@@ -0,0 +1,71 @@
 +// Copyright 2026 The Apostate Authors
 +// Use of this source code is governed by a GPL-3.0 license that can be
 +// found in the LICENSE file.
@@ -1667,6 +1667,7 @@ index 0000000000..efcb8428c7
 +#include <cstdint>
 +
 +#include "base/containers/span.h"
++#include "third_party/angle/include/GLES2/gl2.h"
 +#include "third_party/angle/include/GLES2/gl2ext.h"
 +#include "third_party/blink/renderer/modules/modules_export.h"
 +#include "third_party/blink/renderer/platform/graphics/gpu/webgl_image_conversion.h"

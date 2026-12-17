@@ -343,7 +343,7 @@ diff --git a/third_party/ffmpeg/ffmpeg_generated.gni b/third_party/ffmpeg/ffmpeg
 index ba2c2b2584..3f6569389c 100644
 --- a/third_party/ffmpeg/ffmpeg_generated.gni
 +++ b/third_party/ffmpeg/ffmpeg_generated.gni
-@@ -613,3 +613,49 @@ if ((is_android && (current_cpu == "arm64" || current_cpu == "arm64e")) ||
+@@ -613,3 +613,51 @@ if ((is_android && (current_cpu == "arm64" || current_cpu == "arm64e")) ||
      (is_android && current_cpu == "x86")) {
    ffmpeg_c_sources += [ "compat/strtod.c" ]
  }
@@ -367,6 +367,7 @@ index ba2c2b2584..3f6569389c 100644
 +    "libavcodec/x86/bswapdsp_init.c",
 +    "libavcodec/x86/h26x/h2656dsp.c",
 +    "libavcodec/x86/hevc/dsp_init.c",
++    "libavcodec/x86/hevc/pred_init.c",
 +  ]
 +  ffmpeg_asm_sources += [
 +    "libavcodec/x86/autorename_libavcodec_x86_bswapdsp.asm",
@@ -376,6 +377,7 @@ index ba2c2b2584..3f6569389c 100644
 +    "libavcodec/x86/hevc/dequant.asm",
 +    "libavcodec/x86/hevc/idct.asm",
 +    "libavcodec/x86/hevc/mc.asm",
++    "libavcodec/x86/hevc/pred.asm",
 +    "libavcodec/x86/hevc/sao.asm",
 +    "libavcodec/x86/hevc/sao_10bit.asm",
 +  ]
