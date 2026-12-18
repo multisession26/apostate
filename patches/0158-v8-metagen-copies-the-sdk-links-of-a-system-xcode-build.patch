@@ -1,0 +1,32 @@
+Subject: [PATCH] v8: metagen copies the SDK links of a system Xcode build
+
+Chromium 159's V8 runs `gn desc` in a temporary output directory and copies
+the SDK symlinks there from <out>/xcode_links. A build with the system Xcode
+links its SDK under <out>/sdk/xcode_links instead, as Chromium's own
+sdk_info.py does and scripts/prepare-mac-sdk.sh does for the pinned SDK, so
+args.gn's mac_sdk_path pointed at a directory the temporary copy lacked and
+gn desc failed on build/modules/BUILD.gn. Google builds with the hermetic
+Xcode and never takes this path. Copy both locations.
+
+diff --git a/v8/tools/metagen/compile_flags.py b/v8/tools/metagen/compile_flags.py
+index cc585f45..e2499d09 100644
+--- a/v8/tools/metagen/compile_flags.py
++++ b/v8/tools/metagen/compile_flags.py
+@@ -180,10 +180,13 @@ def get_compile_args_from_gn_desc(build_dir: str, target_label: str,
+     shutil.copyfile(
+         os.path.join(build_dir, "args.gn"), os.path.join(tmp_dir, "args.gn"))
+     if sys.platform == "darwin":
+-      sdk_links = os.path.join(build_dir, "xcode_links")
+-      if os.path.isdir(sdk_links):
+-        shutil.copytree(
+-            sdk_links, os.path.join(tmp_dir, "xcode_links"), symlinks=True)
++      # Chromium's system-Xcode path links the SDK under sdk/xcode_links, and
++      # an embedder that pins its own SDK links it there too.
++      for links in ("xcode_links", os.path.join("sdk", "xcode_links")):
++        sdk_links = os.path.join(build_dir, links)
++        if os.path.isdir(sdk_links):
++          shutil.copytree(
++              sdk_links, os.path.join(tmp_dir, links), symlinks=True)
+       # Explicit SDK paths supplied by embedder build tools must stay below
+       # the query's output directory for Chromium's sdk_inputs action.
+       old_sdk_root = "//" + os.path.relpath(build_dir, source_root) + "/"
