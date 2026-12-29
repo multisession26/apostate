@@ -61,7 +61,8 @@ headless_lib_data.pak
 MEIPreload'
     ;;
   windows-x64)
-    required='chrome.exe
+    required="$CHROMIUM_VERSION.manifest
+chrome.exe
 chrome.dll
 chrome_elf.dll
 icudtl.dat
@@ -69,7 +70,7 @@ resources.pak
 chrome_100_percent.pak
 chrome_200_percent.pak
 v8_context_snapshot.bin
-locales'
+locales"
     optional='libEGL.dll
 libGLESv2.dll
 vk_swiftshader.dll
